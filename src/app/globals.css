@@ -1,0 +1,278 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-outfit);
+  --font-vesper: var(--font-bodoni);
+  --font-vesper-sans: var(--font-outfit);
+  --color-obsidian: #08080a;
+  --color-obsidian-soft: #101014;
+  --color-porcelain: #ece9e2;
+  --color-ash: #8b887f;
+  --color-gold: #c9a24b;
+  --color-gold-soft: #ddc084;
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+}
+
+:root {
+  --background: #08080a;
+  --foreground: #ece9e2;
+  --card: #101014;
+  --card-foreground: #ece9e2;
+  --popover: #101014;
+  --popover-foreground: #ece9e2;
+  --primary: #c9a24b;
+  --primary-foreground: #08080a;
+  --secondary: #101014;
+  --secondary-foreground: #ece9e2;
+  --muted: #101014;
+  --muted-foreground: #8b887f;
+  --accent: #101014;
+  --accent-foreground: #ece9e2;
+  --destructive: #b4462f;
+  --border: rgba(236, 233, 226, 0.12);
+  --input: rgba(236, 233, 226, 0.16);
+  --ring: #c9a24b;
+  --radius: 0.25rem;
+  --sidebar: #101014;
+  --sidebar-foreground: #ece9e2;
+  --sidebar-primary: #c9a24b;
+  --sidebar-primary-foreground: #08080a;
+  --sidebar-accent: #101014;
+  --sidebar-accent-foreground: #ece9e2;
+  --sidebar-border: rgba(236, 233, 226, 0.12);
+  --sidebar-ring: #c9a24b;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-obsidian text-porcelain;
+  }
+  html {
+    @apply font-sans;
+    /* Lenis owns smooth + anchor scrolling */
+  }
+  ::selection {
+    background: #c9a24b;
+    color: #08080a;
+  }
+}
+
+.rule-gold {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201, 162, 75, 0.5), transparent);
+}
+
+.split-parent {
+  overflow: hidden;
+}
+
+@keyframes cue {
+  0% { transform: translateY(-120%); }
+  60% { transform: translateY(320%); }
+  100% { transform: translateY(320%); }
+}
+
+/* ---- section flash: gold ring pulse when a nav/footer link lands ---- */
+@keyframes vesper-flash-ring {
+  0% { box-shadow: inset 0 0 0 1px rgba(201, 162, 75, 0.95), inset 0 0 80px rgba(201, 162, 75, 0.22); }
+  100% { box-shadow: inset 0 0 0 1px rgba(201, 162, 75, 0), inset 0 0 80px rgba(201, 162, 75, 0); }
+}
+.vesper-flash {
+  animation: vesper-flash-ring 1.6s ease both;
+}
+
+/* ---- language toggle in the header ---- */
+.vesper-lang {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 162, 75, 0.45);
+  color: #c9a24b;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  transition: background 0.2s, color 0.2s;
+}
+.vesper-lang:hover {
+  background: #c9a24b;
+  color: #08080a;
+}
+
+/* ---- modal system (booking + study detail) ---- */
+.vesper-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(8, 8, 10, 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s;
+  overflow-y: auto;
+}
+.vesper-veil.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.vesper-modal {
+  width: min(520px, 94vw);
+  margin: auto;
+  padding: 32px 30px 26px;
+  border: 1px solid rgba(201, 162, 75, 0.35);
+  background: #101014;
+  color: #ece9e2;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55);
+  transform: translateY(24px) scale(0.97);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.vesper-veil.is-open .vesper-modal {
+  transform: none;
+}
+.vesper-modal h2 {
+  font-family: var(--font-bodoni), serif;
+  font-weight: 400;
+  font-size: clamp(26px, 4vw, 34px);
+  line-height: 1.1;
+}
+.vesper-modal p {
+  margin: 14px 0 0;
+  font-size: 14.5px;
+  font-weight: 300;
+  line-height: 1.6;
+  color: rgba(236, 233, 226, 0.75);
+}
+.vesper-modal .vesper-ref {
+  color: #c9a24b;
+  letter-spacing: 0.06em;
+}
+.vesper-modal-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+.vesper-btn-gold {
+  padding: 13px 26px;
+  border: 1px solid #c9a24b;
+  background: #c9a24b;
+  color: #08080a;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  transition: background 0.2s, color 0.2s;
+}
+.vesper-btn-gold:hover {
+  background: transparent;
+  color: #c9a24b;
+}
+.vesper-btn-ghost {
+  padding: 13px 26px;
+  border: 1px solid rgba(236, 233, 226, 0.25);
+  color: #ece9e2;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  transition: background 0.2s;
+}
+.vesper-btn-ghost:hover {
+  background: rgba(236, 233, 226, 0.08);
+}
+.vesper-field {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8b887f;
+}
+.vesper-field input,
+.vesper-field select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid rgba(236, 233, 226, 0.2);
+  border-radius: 2px;
+  background: #08080a;
+  font: inherit;
+  font-size: 14px;
+  letter-spacing: normal;
+  text-transform: none;
+  color: #ece9e2;
+  color-scheme: dark;
+}
+.vesper-field input:focus,
+.vesper-field select:focus {
+  outline: 2px solid #c9a24b;
+  outline-offset: 1px;
+}
+.vesper-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.vesper-need {
+  color: #e0a458 !important;
+}
+
+/* ---- credits bar at the very bottom ---- */
+.vesper-credits {
+  margin-top: 48px;
+  border-top: 1px solid rgba(236, 233, 226, 0.1);
+  padding: 26px 0 30px;
+  text-align: center;
+}
+.vesper-credits p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: rgba(236, 233, 226, 0.75);
+}
+.vesper-credits p:first-child {
+  margin-top: 0;
+  font-family: var(--font-ar), var(--font-outfit), sans-serif;
+  font-size: 16px;
+  color: #c9a24b;
+}
+
+/* ---- RTL: Arabic type + mirrored accents ---- */
+[dir="rtl"] body {
+  font-family: var(--font-ar), var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+}
+[dir="rtl"] .font-vesper {
+  font-family: var(--font-ar), var(--font-bodoni), serif;
+  letter-spacing: 0 !important;
+}
+[dir="rtl"] .vesper-heart-shade {
+  background-image: linear-gradient(to left, transparent, rgba(8, 8, 10, 0.7));
+}
+[dir="rtl"] .vesper-credits p:first-child {
+  font-family: var(--font-ar), sans-serif;
+}
